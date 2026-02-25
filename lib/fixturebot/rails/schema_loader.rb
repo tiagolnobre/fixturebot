@@ -89,8 +89,10 @@ module FixtureBot
         @connection.tables - %w[ar_internal_metadata schema_migrations]
       end
 
-      def timestamp_column?(name)
-        %w[created_at updated_at].include?(name)
+      def timestamp_column?(_name, _table_name = nil)
+        # Always return false to include timestamp columns
+        # Rails fixtures can handle extra columns
+        false
       end
 
       def foreign_key_column?(column)
