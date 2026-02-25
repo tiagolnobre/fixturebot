@@ -44,10 +44,21 @@ RSpec.describe FixtureBot::Rails::SchemaLoader do
     expect(schema.tables.keys).to contain_exactly(:users, :posts, :tags)
   end
 
-  it "skips id, created_at, updated_at columns" do
-    expect(schema.tables[:users].columns).to contain_exactly(:name, :email)
-    expect(schema.tables[:posts].columns).to contain_exactly(:title, :body, :author_id)
-    expect(schema.tables[:tags].columns).to contain_exactly(:name)
+  it "includes created_at and updated_at columns when NOT NULL (t.timestamps)" do
+    expect(schema.tables[:users].columns).to contain_exactly(:name, :email, :created_at, :updated_at)
+    expect(schema.tables[:posts].columns).to contain_exactly(:title, :body, :author_id, :created_at, :updated_at)
+    expect(schema.tables[:tags].columns).to contain_exactly(:name, :created_at, :updated_at)
+  end
+
+  it "skips created_at and updated_at when nullable" do
+    ActiveRecord::Base.connection.create_table :accounts, force: :cascade do |t|
+      t.string :name
+      t.datetime :created_at
+      t.datetime :updated_at
+    end
+
+    schema = described_class.load
+    expect(schema.tables[:accounts].columns).to contain_exactly(:name)
   end
 
   it "detects belongs_to associations from foreign keys" do

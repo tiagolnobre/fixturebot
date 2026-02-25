@@ -313,6 +313,14 @@ FixtureBot::Schema.define do
 end
 ```
 
+#### Timestamp Columns
+
+FixtureBot automatically detects and handles `created_at` and `updated_at` timestamp columns:
+- **Nullable timestamps** (e.g., `t.datetime :created_at`) - skipped in fixture definitions (Rails auto-populates them)
+- **NOT NULL timestamps** (e.g., `t.timestamps`) - included in fixture definitions (requires explicit values due to database constraints)
+
+This ensures compatibility with tables that have NOT NULL constraints on timestamp columns.
+
 ## Prior art
 
 ### [Rails fixtures](https://guides.rubyonrails.org/testing.html#the-low-down-on-fixtures)

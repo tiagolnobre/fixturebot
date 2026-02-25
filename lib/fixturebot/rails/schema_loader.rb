@@ -40,7 +40,7 @@ module FixtureBot
         pk_name = @connection.primary_key(name)
 
         columns = @connection.columns(name)
-          .reject { |c| c.name == pk_name || timestamp_column?(c.name) }
+          .reject { |c| c.name == pk_name || timestamp_column?(c.name, name) }
           .map { |c| c.name.to_sym }
 
         primary_key_type = detect_primary_key_type(name, pk_name)
@@ -89,8 +89,19 @@ module FixtureBot
         @connection.tables - %w[ar_internal_metadata schema_migrations]
       end
 
-      def timestamp_column?(name)
-        %w[created_at updated_at].include?(name)
+      def timestamp_column?(name, table_name = nil)
+        # Check if it's a timestamp column name
+        return false unless %w[created_at updated_at].include?(name)
+
+        # If table_name is provided, check if this column has NOT NULL constraint
+        return false if table_name.nil?
+
+        column = @connection.columns(table_name).find { |c| c.name == name }
+        return false unless column
+
+        # Only reject timestamp columns if they have nullable constraint
+        # If they have NOT NULL constraint, we need to include them
+        column.null ? true : false
       end
 
       def foreign_key_column?(column)
